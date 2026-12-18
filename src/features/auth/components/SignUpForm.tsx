@@ -63,6 +63,18 @@ export const SignUpForm = () => {
           </div>
 
           <Input label="Email*" type="email" placeholder="Enter your email" error={errors.email?.message as string} {...register("email", { required: "Required" })} />
+          <Input
+            label="Phone number*"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+234 801 234 5678"
+            error={errors.phone?.message as string}
+            {...register("phone", {
+            required: "Required",
+            pattern: { value: /^\+?[0-9\s-]{7,20}$/, message: "Enter a valid phone number" },
+          })}
+          />
           <Input label="Password*" type="password" placeholder="Create a password" error={errors.password?.message as string} {...register("password", { required: "Required", minLength: { value: 8, message: "Must be at least 8 characters" } })} />
 
 <div className="flex items-start gap-3 mt-4">

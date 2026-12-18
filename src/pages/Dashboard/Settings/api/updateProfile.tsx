@@ -5,6 +5,7 @@ import { api } from '../../../../utils/api'; // Adjust path if needed
 export interface UpdateProfilePayload {
   firstName: string;
   lastName: string;
+  phone: string;
   country: string;
   timezone: string;
 }

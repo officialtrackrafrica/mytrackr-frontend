@@ -2,7 +2,7 @@
 import { useForm } from 'react-hook-form';
 import { Button } from '../../../../components/ui/Button';
 import { useUser } from '../../../../hooks/useUser';
-import { Sms } from 'iconsax-react';
+import { Call, Sms } from 'iconsax-react';
 import { cn } from '../../../../utils/cn';
 import { toast } from 'sonner';
 import { useBusiness } from '../../../../hooks/useBusiness';
@@ -14,6 +14,7 @@ interface PersonalFormValues {
   businessName: string;
   businessType: string;
   email: string;
+  phone: string;
   country: string;
   timezone: string;
 }
@@ -23,13 +24,14 @@ export const PersonalDetailsTab = () => {
   const { business, isLoading: loadingBusiness } = useBusiness();
 const { mutate: updateProfile, isPending: isUpdating } = useUpdateProfile();
 
-  const { register, handleSubmit, reset, formState: { isDirty } } = useForm<PersonalFormValues>({
+  const { register, handleSubmit, reset, formState: { isDirty, errors } } = useForm<PersonalFormValues>({
     values: {
       firstName: user?.firstName || '',
       lastName: user?.lastName || '',
       businessName: business?.name || '',
       businessType: business?.businessType || 'Sole proprietorship',
       email: user?.email || '',
+      phone: user?.phone || '',
       country: 'Nigeria',
       timezone: 'West Africa Time (WAT) UTC+01:00'
     }
@@ -41,6 +43,7 @@ const onSubmit = (formData: PersonalFormValues) => {
       {
         firstName: formData.firstName,
         lastName: formData.lastName,
+        phone: formData.phone.trim(),
         country: formData.country,
         timezone: formData.timezone,
       },
@@ -102,8 +105,29 @@ const isSaveDisabled = !isDirty || isUpdating;
         <div className={rowClass}>
           <label className={labelClass}>Email address</label>
           <div className="w-full max-w-xl relative">
-            <Sms size="18" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Sms size="18" color="#94A3B8" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input {...register('email')} type="email" disabled className={cn(inputClass, "pl-10")} />
+          </div>
+        </div>
+
+        <div className={rowClass}>
+          <label className={labelClass}>Phone number</label>
+          <div className="w-full max-w-xl">
+            <div className="relative">
+              <Call size="18" color="#94A3B8" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                {...register('phone', {
+                  pattern: { value: /^\+?[0-9\s-]{7,20}$/, message: 'Enter a valid phone number' },
+                })}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+234 801 234 5678"
+                className={cn(inputClass, "pl-10", errors.phone && "border-red-500")}
+                disabled={isUpdating}
+              />
+            </div>
+            {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone.message}</p>}
           </div>
         </div>
 
